@@ -12,6 +12,7 @@ import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.IBinder
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -52,7 +53,7 @@ class BubbleService : Service() {
 
     @SuppressLint("ClickableViewAccessibility", "InflateParams")
     private fun showBubble() {
-        bubble = layoutInflater.inflate(R.layout.bubble, null)
+        bubble = LayoutInflater.from(this).inflate(R.layout.bubble, null)
 
         val type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         params = WindowManager.LayoutParams(
