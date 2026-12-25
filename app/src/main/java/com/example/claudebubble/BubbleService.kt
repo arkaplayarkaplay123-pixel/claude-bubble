@@ -27,6 +27,25 @@ class BubbleService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == MainActivity.ACTION_RESIZE) applySize()
+        return START_STICKY
+    }
+
+    private fun sizePx(): Int {
+        val dp = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+            .getInt(MainActivity.KEY_SIZE_DP, MainActivity.DEFAULT_SIZE_DP)
+        return (dp * resources.displayMetrics.density).toInt()
+    }
+
+    private fun applySize() {
+        val v = bubble ?: return
+        val size = sizePx()
+        params.width = size
+        params.height = size
+        wm.updateViewLayout(v, params)
+    }
+
     override fun onCreate() {
         super.onCreate()
         startForeground(1, buildNotification())
@@ -56,9 +75,10 @@ class BubbleService : Service() {
         bubble = LayoutInflater.from(this).inflate(R.layout.bubble, null)
 
         val type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        val size = sizePx()
         params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            size,
+            size,
             type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
